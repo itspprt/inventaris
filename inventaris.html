@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Inventaris Super Ciamik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background-color: #eef3f7; }
+        
+        /* Tema Warna */
+        .primary-color { background-color: #1a73e8; } /* Google Blue / Strong Blue */
+        .primary-text { color: #1a73e8; }
+
+        /* Gaya untuk Navigasi Lokasi (Pill Style Ciamik) */
+        .location-btn {
+            border-radius: 9999px; /* Full rounded */
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #4b5563; /* text-gray-600 */
+            background-color: #ffffff;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+        .location-active {
+            color: #ffffff !important; 
+            background-color: #1a73e8 !important; /* bg-blue-700 */
+            border-color: #1a73e8 !important;
+            box-shadow: 0 4px 10px -1px rgba(26, 115, 232, 0.3), 0 2px 4px -2px rgba(26, 115, 232, 0.2);
+            transform: translateY(-2px);
+        }
+        .location-btn:hover:not(.location-active) {
+             background-color: #f3f7fe;
+             color: #1a73e8;
+        }
+
+        /* Gaya untuk Navigasi Tab (Daftar/Tambah) */
+        .tab-active {
+            color: #1a73e8; /* text-blue-700 */
+            border-bottom: 3px solid #1a73e8;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            color: #6b7280; /* text-gray-500 */
+            border-bottom: 3px solid transparent;
+        }
+        .tab-inactive:hover {
+            color: #1a73e8;
+        }
+
+        /* Input wajib visual marker */
+        input::placeholder:after {
+            content: ' *';
+            color: #EF4444; /* text-red-500 */
+            margin-left: 2px;
+        }
+
+        /* Hover pada baris tabel */
+        #inventory-list tr {
+             transition: all 0.15s ease;
+        }
+        #inventory-list tr:hover {
+            background-color: #f3f7fe;
+            box-shadow: inset 3px 0 0 0 #1a73e8;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-10 max-w-7xl">
+        
+        <header class="mb-6 flex justify-between items-center bg-white p-6 rounded-xl shadow-xl border-l-8 border-r-8 border-[#1a73e8] border-opacity-70">
+            <div>
+                <h1 class="text-3xl font-extrabold primary-text">Kelola Data Inventaris</h1>
+                <p class="text-sm text-gray-500 mt-1">Sistem Informasi Teknis Multi-Lokasi</p>
+            </div>
+            <div class="text-right flex items-center space-x-4">
+                <div class="text-sm font-medium p-2 rounded-lg bg-gray-50 border border-gray-200">
+                    <p id="user-info" class="text-gray-700 font-semibold">Nama: - | Peran: -</p>
+                </div>
+                <button onclick="logout()" class="flex items-center text-red-600 hover:text-white transition duration-200 py-2 px-4 bg-red-100 hover:bg-red-600 rounded-lg text-sm font-semibold shadow-md">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    Logout
+                </button>
+            </div>
+        </header>
+        
+        <div id="summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            </div>
+
+        <main class="bg-white rounded-xl shadow-2xl p-6 md:p-8">
+            
+            <div class="flex flex-wrap gap-3 mb-6 p-3 border-b border-gray-200 bg-gray-50/50 rounded-lg">
+                <button id="btn-kgi" onclick="switchLocation('kgi')" class="py-2 px-5 location-btn location-active">KGI</button>
+                <button id="btn-krv" onclick="switchLocation('krv')" class="py-2 px-5 location-btn">KRV</button>
+                <button id="btn-gpg" onclick="switchLocation('gpg')" class="py-2 px-5 location-btn">GULAPADI GARUT</button>
+                <button id="btn-clg" onclick="switchLocation('clg')" class="py-2 px-5 location-btn">COLLEGA</button>
+                <button id="btn-acc" onclick="switchLocation('acc')" class="py-2 px-5 location-btn">AKSES CCTV (ACC)</button>
+            </div>
+
+            <div class="flex justify-start border-b border-gray-200 mb-6">
+                <button id="tab-data" onclick="showPage('data')" class="py-3 px-6 transition duration-150 tab-active">Daftar Inventaris</button>
+                <button id="tab-tambah" onclick="showPage('tambah')" class="py-3 px-6 transition duration-150 tab-inactive">Input Data Baru</button>
+            </div>
+
+            <div id="page-data" class="page-content">
+                <h2 id="table-title" class="text-2xl font-bold mb-5 primary-text">Daftar Inventaris - KGI</h2>
+                <div class="overflow-x-auto border border-gray-200 rounded-lg shadow-sm">
+                    <table class="min-w-full bg-white">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr id="table-headers">
+                                </tr>
+                        </thead>
+                        <tbody id="inventory-list" class="divide-y divide-gray-100">
+                            </tbody>
+                    </table>
+                </div>
+                <p id="empty-message" class="text-center text-gray-500 mt-6 hidden p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <svg class="inline w-5 h-5 mr-2 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Belum ada data inventaris di lokasi ini.
+                </p>
+            </div>
+
+            <div id="page-tambah" class="page-content hidden">
+                <h2 class="text-2xl font-bold mb-6 primary-text">Formulir Input Data ke <span id="current-location-text" class="font-bold">KGI</span></h2>
+                <div class="p-8 border-t-4 border-l-4 border-[#1a73e8] rounded-xl bg-blue-50/70 shadow-lg">
+                    <p class="text-sm text-gray-600 mb-6">Isi semua *field* yang ditandai dengan bintang (*Wajib) sebelum menyimpan data.</p>
+                    <div id="input-fields" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        </div>
+                    <button onclick="addItem()" class="w-full bg-green-600 text-white font-bold py-4 px-4 rounded-lg hover:bg-green-700 transition duration-300 text-lg shadow-xl hover:shadow-2xl transform hover:scale-[1.005]">
+                        <span class="flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Simpan Data Inventaris
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        // --- SIMULASI DATA & AUTENTIKASI ---
+        
+        let inventory = JSON.parse(localStorage.getItem('inventoryData')) || {
+            kgi: [
+                { name: 'TV LED 40 inch Samsung', code: 'KGI-TV-001', user: 'Andi Wijaya', position: 'Software Engineer' }
+            ],
+            krv: [
+                { name: 'Kulkas Mini Bar', code: 'KRV-KLK-001', user: 'Dapur Kecil', position: 'Karyawan' }
+            ],
+            gpg: [
+                { name: 'Printer Laser HP', code: 'GPG-PRN-001', user: 'Dede', position: 'Administrasi' }
+            ],
+            clg: [
+                { name: 'Sound System Meeting', code: 'CLG-SS-001', user: 'Ruang Rapat', position: 'Fasilitas' }
+            ],
+            acc: [
+                { name: 'CCTV Belakang Gudang', code: 'ACC-CCTV-001', password: 'ACC@secure123', user: 'Keamanan', position: 'Operasional' }
+            ]
+        };
+
+        let currentLocation = 'kgi';
+        let currentPage = 'data'; 
+        const userRole = localStorage.getItem('userRole'); // Nilai bisa 'Admin' atau 'user'
+        const userName = localStorage.getItem('userName');
+
+        // Struktur Field (Tidak ada perubahan, hanya untuk referensi render)
+        const locationFields = {
+            kgi: [
+                { id: 'itemName', placeholder: 'Nama Barang', required: true },
+                { id: 'itemCode', placeholder: 'Kode Barang', required: true },
+                { id: 'userName', placeholder: 'Nama Pengguna/Penerima' },
+                { id: 'userPosition', placeholder: 'Posisi Kerja/Departemen' }
+            ],
+            krv: [
+                { id: 'itemName', placeholder: 'Nama Barang', required: true },
+                { id: 'itemCode', placeholder: 'Kode Barang', required: true },
+                { id: 'userName', placeholder: 'Nama Pengguna/Penerima' },
+                { id: 'userPosition', placeholder: 'Posisi Kerja/Departemen' }
+            ],
+            gpg: [
+                { id: 'itemName', placeholder: 'Nama Barang', required: true },
+                { id: 'itemCode', placeholder: 'Kode Barang', required: true },
+                { id: 'userName', placeholder: 'Nama Pengguna/Penerima' },
+                { id: 'userPosition', placeholder: 'Posisi Kerja/Departemen' }
+            ],
+            clg: [
+                { id: 'itemName', placeholder: 'Nama Barang', required: true },
+                { id: 'itemCode', placeholder: 'Kode Barang', required: true },
+                { id: 'userName', placeholder: 'Nama Pengguna/Penerima' },
+                { id: 'userPosition', placeholder: 'Posisi Kerja/Departemen' }
+            ],
+            acc: [
+                { id: 'itemName', placeholder: 'Nama CCTV', required: true },
+                { id: 'itemCode', placeholder: 'Kode CCTV', required: true },
+                { id: 'itemPassword', placeholder: 'Password CCTV/DVR', type: 'text', required: true }, 
+                { id: 'userName', placeholder: 'Penanggung Jawab' },
+                { id: 'userPosition', placeholder: 'Lokasi Penempatan' }
+            ]
+        };
+
+        const tableHeaders = {
+            kgi: ['No', 'Nama Barang', 'Kode Barang', 'Pengguna', 'Posisi', 'Aksi'],
+            krv: ['No', 'Nama Barang', 'Kode Barang', 'Pengguna', 'Posisi', 'Aksi'],
+            gpg: ['No', 'Nama Barang', 'Kode Barang', 'Pengguna', 'Posisi', 'Aksi'],
+            clg: ['No', 'Nama Barang', 'Kode Barang', 'Pengguna', 'Posisi', 'Aksi'],
+            acc: ['No', 'Nama CCTV', 'Kode CCTV', 'Password CCTV', 'Penanggung Jawab', 'Lokasi', 'Aksi']
+        };
+
+        // Fungsi Autentikasi
+        function checkAuth() {
+            if (localStorage.getItem('isLoggedIn') !== 'true') {
+                alert('Anda harus login terlebih dahulu!');
+                window.location.href = 'login.html';
+                return false;
+            }
+            document.getElementById('user-info').textContent = `Nama: ${userName} | Peran: ${userRole}`;
+            
+            // --- LOGIKA PEMBATASAN AKSES UTAMA: SEMBUNYIKAN TAB TAMBAH UNTUK USER BIASA ---
+            if (userRole !== 'Admin') {
+                const tabTambah = document.getElementById('tab-tambah');
+                const pageTambah = document.getElementById('page-tambah');
+                if (tabTambah) {
+                    tabTambah.style.display = 'none';
+                }
+                if (pageTambah) {
+                    pageTambah.style.display = 'none';
+                }
+            }
+            
+            return true;
+        }
+
+        // --- FUNGSI NAVIGASI HALAMAN & LOKASI ---
+        
+        const inventoryList = document.getElementById('inventory-list');
+        const tableTitle = document.getElementById('table-title');
+        const emptyMessage = document.getElementById('empty-message');
+
+        function saveInventory() {
+            localStorage.setItem('inventoryData', JSON.stringify(inventory));
+            renderSummaryCards();
+        }
+        
+        function showPage(page) {
+            // Paksa user biasa ke halaman 'data' jika mencoba mengakses 'tambah'
+            if (userRole !== 'Admin' && page === 'tambah') {
+                alert('Akses Ditolak! Anda tidak memiliki izin untuk menambah data.');
+                page = 'data';
+            }
+            
+            currentPage = page;
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`page-${page}`).classList.remove('hidden');
+
+            document.getElementById('tab-data').classList.remove('tab-active', 'tab-inactive');
+            
+            if (document.getElementById('tab-tambah')) {
+                document.getElementById('tab-tambah').classList.remove('tab-active', 'tab-inactive');
+            }
+            
+            if (page === 'data') {
+                document.getElementById('tab-data').classList.add('tab-active');
+                if (document.getElementById('tab-tambah')) {
+                    document.getElementById('tab-tambah').classList.add('tab-inactive');
+                }
+                renderInventory(); 
+            } else {
+                if (document.getElementById('tab-tambah')) {
+                    document.getElementById('tab-tambah').classList.add('tab-active');
+                }
+                document.getElementById('tab-data').classList.add('tab-inactive');
+                renderInputFields(); 
+            }
+        }
+
+        function switchLocation(location) {
+            currentLocation = location;
+            localStorage.setItem('lastLocation', location);
+
+            document.querySelectorAll('.location-btn').forEach(btn => {
+                btn.classList.remove('location-active');
+            });
+
+            const selectedButton = document.getElementById(`btn-${location}`);
+            if (selectedButton) {
+                selectedButton.classList.add('location-active');
+            }
+            
+            document.getElementById('current-location-text').textContent = currentLocation.toUpperCase();
+            showPage('data'); 
+        }
+        
+        function renderInputFields() {
+            if (userRole !== 'Admin') return; // Double check
+
+            const fieldsContainer = document.getElementById('input-fields');
+            fieldsContainer.innerHTML = '';
+            
+            const fields = locationFields[currentLocation] || locationFields.kgi;
+
+            fields.forEach(field => {
+                const type = field.type || 'text';
+                const requiredAttr = field.required ? 'data-required="true" required' : '';
+                const placeholder = field.required ? field.placeholder : field.placeholder + ' (Opsional)';
+                
+                const input = `
+                    <input type="${type}" id="${field.id}" placeholder="${placeholder}" ${requiredAttr}
+                           class="p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1a73e8] w-full transition duration-150">
+                `;
+                fieldsContainer.innerHTML += input;
+            });
+        }
+
+        // --- FUNGSI CRUD (CREATE/READ/DELETE) ---
+
+        function renderInventory() {
+            inventoryList.innerHTML = '';
+            
+            const items = inventory[currentLocation];
+            tableTitle.textContent = `Daftar Inventaris - ${currentLocation.toUpperCase()} (${items.length} Item)`;
+            
+            const headers = tableHeaders[currentLocation];
+            document.getElementById('table-headers').innerHTML = headers.map(header => 
+                `<th class="py-3 px-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">${header}</th>`
+            ).join('');
+
+            if (items.length === 0) {
+                emptyMessage.classList.remove('hidden');
+                inventoryList.classList.add('hidden');
+            } else {
+                emptyMessage.classList.add('hidden');
+                inventoryList.classList.remove('hidden');
+                
+                items.forEach((item, index) => {
+                    const deleteButton = userRole === 'Admin' ? 
+                        `<button onclick="deleteItem(${index})" class="bg-red-500 text-white text-xs font-semibold py-1 px-3 rounded-full hover:bg-red-600 transition shadow-md">Hapus</button>` : 
+                        `<span class="text-gray-400 text-xs italic">Lihat Saja</span>`;
+                    
+                    let row = `<tr class="transition duration-100"><td class="py-3 px-4 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>`;
+                    
+                    if (currentLocation === 'acc') {
+                        row += `<td class="py-3 px-4 font-medium text-gray-700">${item.name}</td>`;
+                        row += `<td class="py-3 px-4 whitespace-nowrap text-sm">${item.code}</td>`;
+                        
+                        // Sembunyikan password untuk user, tampilkan hanya untuk Admin
+                        const passwordDisplay = userRole === 'Admin' ? 
+                            `<span class="font-mono text-xs text-green-600 font-semibold">${item.password}</span>` : 
+                            `<span class="text-gray-400 text-xs italic">Terkunci</span>`;
+                        
+                        row += `<td class="py-3 px-4 whitespace-nowrap">${passwordDisplay}</td>`; 
+                        row += `<td class="py-3 px-4 whitespace-nowrap text-sm">${item.user || '-'}</td>`;
+                        row += `<td class="py-3 px-4 whitespace-nowrap text-sm">${item.position || '-'}</td>`;
+                        row += `<td class="py-3 px-4 whitespace-nowrap">${deleteButton}</td></tr>`;
+                    } else {
+                        row += `<td class="py-3 px-4 font-medium text-gray-700">${item.name}</td>`;
+                        row += `<td class="py-3 px-4 whitespace-nowrap text-sm">${item.code}</td>`;
+                        row += `<td class="py-3 px-4 whitespace-nowrap text-sm">${item.user || '-'}</td>`;
+                        row += `<td class="py-3 px-4 whitespace-nowrap text-sm">${item.position || '-'}</td>`;
+                        row += `<td class="py-3 px-4 whitespace-nowrap">${deleteButton}</td></tr>`;
+                    }
+                    inventoryList.innerHTML += row;
+                });
+            }
+        }
+
+        // Fungsi addItem hanya dapat diakses oleh Admin
+        function addItem() {
+            if (userRole !== 'Admin') {
+                alert('Akses Ditolak! Hanya Admin yang dapat menambah data.');
+                return;
+            }
+            
+            const itemName = (document.getElementById('itemName')?.value || '').trim();
+            const itemCode = (document.getElementById('itemCode')?.value || '').trim();
+            const itemPasswordElement = document.getElementById('itemPassword');
+            const itemPassword = itemPasswordElement ? itemPasswordElement.value.trim() : undefined;
+            const userNameInput = (document.getElementById('userName')?.value || '').trim() || userName; 
+            const userPosition = (document.getElementById('userPosition')?.value || '').trim();
+
+            if (itemName === '' || itemCode === '') {
+                alert("Nama dan kode barang tidak boleh kosong! Mohon periksa kembali input Anda.");
+                return;
+            }
+            
+            if (currentLocation === 'acc') {
+                if (!itemPasswordElement || itemPassword === '') {
+                    alert("Password CCTV tidak boleh kosong!");
+                    return;
+                }
+            }
+
+            const newItem = { 
+                name: itemName, 
+                code: itemCode,
+                user: userNameInput,
+                position: userPosition
+            };
+            if (currentLocation === 'acc') {
+                newItem.password = itemPassword;
+            }
+
+            inventory[currentLocation].push(newItem);
+
+            if (document.getElementById('itemName')) document.getElementById('itemName').value = '';
+            if (document.getElementById('itemCode')) document.getElementById('itemCode').value = '';
+            if (document.getElementById('itemPassword')) document.getElementById('itemPassword').value = '';
+            if (document.getElementById('userName')) document.getElementById('userName').value = ''; 
+            if (document.getElementById('userPosition')) document.getElementById('userPosition').value = '';
+            
+            saveInventory();
+            alert(`Data ${itemName} berhasil ditambahkan ke ${currentLocation.toUpperCase()}!`);
+            
+            showPage('data'); 
+        }
+
+        // Fungsi deleteItem hanya dapat diakses oleh Admin
+        function deleteItem(index) {
+            if (userRole !== 'Admin') {
+                alert('Akses Ditolak! Hanya Admin yang dapat menghapus data.');
+                return;
+            }
+            
+            const itemName = inventory[currentLocation][index].name;
+            if (confirm(`ANDA ADMIN! Yakin ingin menghapus data: ${itemName} dari ${currentLocation.toUpperCase()}?`)) {
+                inventory[currentLocation].splice(index, 1);
+                saveInventory();
+                renderInventory();
+                alert(`Data ${itemName} berhasil dihapus oleh Admin.`);
+            }
+        }
+
+        // --- FUNGSI BARU: RENDER SUMMARY CARDS ---
+        function renderSummaryCards() {
+            const totalItems = Object.values(inventory).flat().length;
+            const totalPerLoc = Object.keys(inventory).map(loc => ({
+                name: loc.toUpperCase(),
+                count: inventory[loc].length
+            }));
+            
+            const top3Loc = totalPerLoc.sort((a, b) => b.count - a.count).slice(0, 3);
+            let html = '';
+            
+            html += `
+                <div class="bg-white p-5 rounded-xl shadow-md border-l-4 border-l-[#1a73e8] hover:shadow-lg transition duration-200">
+                    <p class="text-sm font-medium text-gray-500">TOTAL SELURUH INVENTARIS</p>
+                    <p class="text-3xl font-extrabold primary-text mt-1">${totalItems}</p>
+                    <p class="text-xs text-gray-500 mt-2">Item di 5 lokasi berbeda.</p>
+                </div>
+            `;
+            
+            if (top3Loc[0]) {
+                html += `
+                    <div class="bg-white p-5 rounded-xl shadow-md border-l-4 border-l-orange-500 hover:shadow-lg transition duration-200">
+                        <p class="text-sm font-medium text-gray-500">INVENTARIS TERBANYAK DI</p>
+                        <p class="text-3xl font-extrabold text-orange-600 mt-1">${top3Loc[0].name}</p>
+                        <p class="text-xs text-gray-500 mt-2">${top3Loc[0].count} item tercatat.</p>
+                    </div>
+                `;
+            } else {
+                html += `<div></div>`;
+            }
+
+            const accCount = inventory.acc.length;
+             html += `
+                <div class="bg-white p-5 rounded-xl shadow-md border-l-4 border-l-green-600 hover:shadow-lg transition duration-200">
+                    <p class="text-sm font-medium text-gray-500">DATA AKSES CCTV (ACC)</p>
+                    <p class="text-3xl font-extrabold text-green-700 mt-1">${accCount}</p>
+                    <p class="text-xs text-gray-500 mt-2">Total Password CCTV tersimpan.</p>
+                </div>
+            `;
+            
+            document.getElementById('summary-cards').innerHTML = html;
+        }
+
+        // Fungsi Logout
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = () => {
+            if (checkAuth()) {
+                renderSummaryCards();
+                
+                const initialLocation = localStorage.getItem('lastLocation') || 'kgi';
+                currentLocation = initialLocation;
+                switchLocation(currentLocation);
+            }
+        };
+    </script>
+
+</body>
+</html>

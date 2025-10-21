@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Aplikasi Inventaris</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            /* Latar belakang dinamis dengan gradien lembut */
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); 
+        }
+        
+        /* Tema Warna */
+        .primary-color { background-color: #1a73e8; }
+        .primary-text { color: #1a73e8; }
+
+        /* Gaya Khusus untuk Kartu Login */
+        .login-card {
+            /* Gaya kaca (glassmorphism look) pada latar belakang kartu */
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            border-radius: 1.5rem; /* Lebih membulat */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), 0 0 0 8px rgba(255, 255, 255, 0.1); /* Shadow lebih dalam */
+            transition: transform 0.3s ease;
+        }
+        .login-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md login-card p-10">
+        <header class="text-center mb-8">
+            <svg class="mx-auto w-12 h-12 primary-text mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10l2-2 2 2 2-2 2 2 2-2 2 2 2-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2zM9 12h6"></path>
+            </svg>
+            
+            <h1 class="text-3xl font-extrabold primary-text">Akses Inventaris</h1>
+            <p class="text-md text-gray-500 mt-2">Masukkan kredensial Anda untuk masuk ke sistem.</p>
+        </header>
+
+        <form id="login-form">
+            <div class="mb-5">
+                <label for="username" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                    <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    Username
+                </label>
+                <input type="text" id="username" name="username" required placeholder="Contoh: admin atau user"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-200 transition duration-200">
+            </div>
+            
+            <div class="mb-6">
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                    <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
+                    Password
+                </label>
+                <input type="password" id="password" name="password" required placeholder="Masukkan password Anda"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-200 transition duration-200">
+            </div>
+            
+            <p id="error-message" class="text-red-500 text-sm mb-5 font-semibold text-center hidden p-2 bg-red-100 rounded-lg border border-red-300">
+                <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Username atau Password salah. Coba lagi!
+            </p>
+            
+            <button type="submit" class="w-full primary-color text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition duration-300 shadow-xl text-lg transform hover:scale-[1.01]">
+                <span class="flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                    Masuk ke Dashboard
+                </span>
+            </button>
+        </form>
+        
+        <footer class="text-center mt-6 text-xs text-gray-500">
+            &copy; 2025 Aplikasi Inventaris, PT KOLLEGA GROUP INDONESIA
+        </footer>
+    </div>
+
+    <script>
+        // Data pengguna tetap sama
+        const users = {
+            'admin': { password: 'admin123', role: 'Admin', name: '' },
+            'user': { password: 'user123', role: 'user', name: '' }
+        };
+
+        // Otomatis redirect jika sudah login
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+             window.location.href = 'inventaris.html';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('username').value.toLowerCase(); // Tambahkan .toLowerCase()
+            const passwordInput = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-message');
+
+            if (users[usernameInput] && users[usernameInput].password === passwordInput) {
+                // Login berhasil
+                errorMsg.classList.add('hidden');
+                
+                // Menyimpan status login dan peran di localStorage
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userRole', users[usernameInput].role);
+                localStorage.setItem('userName', users[usernameInput].name);
+                
+                // Redirect ke halaman inventaris (dashboard)
+                window.location.href = 'inventaris.html';
+            } else {
+                // Login gagal
+                errorMsg.classList.remove('hidden');
+            }
+        });
+    </script>
+
+</body>
+</html>
